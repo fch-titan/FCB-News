@@ -1,0 +1,13 @@
+{
+  "name": "fcb-news",
+  "version": "1.0.0",
+  "description": "Aktuelle FC-Bayern-News aus BILD, SPORT BILD und kicker",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/build-news.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
