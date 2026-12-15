@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,5 +34,26 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
-      - id: deployment
+
+      # GitHub findet das eben hochgeladene Paket manchmal nicht sofort
+      # ("No artifacts named github-pages"). Deshalb bis zu drei Versuche mit Pause;
+      # nur wenn auch der dritte scheitert, gilt der Lauf als fehlgeschlagen.
+      - name: Veröffentlichen (Versuch 1)
+        id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: 30 Sekunden warten
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - name: Veröffentlichen (Versuch 2)
+        id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: 2 Minuten warten
+        if: steps.deploy2.outcome == 'failure'
+        run: sleep 120
+      - name: Veröffentlichen (Versuch 3)
+        id: deploy3
+        if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v5
